@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Institutional Modernity Without Cultural Transformation — UAE Case Study</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2333;--bgp:#141a24;
+  --gold:#c9a84c;--gold-l:#e2c872;--gold-d:#8a7234;
+  --blue:#4a9eff;--green:#3fb950;--amber:#d29922;
+  --amberbg:#2a2215;--amberbd:#4a3a1a;
+  --red:#f47067;--purple:#a371f7;--cyan:#39d2c0;--orange:#db6d28;--pink:#e078c0;
+  --t1:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --bd:#30363d;--pw:42%;--nh:56px;--hh:52px;
+}
+html,body{width:100%;height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t1);overflow:hidden}
+
+/* OPENING */
+#opening{position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .8s,transform .8s;overflow-y:auto}
+#opening.hide{opacity:0;transform:scale(1.02);pointer-events:none}
+.oc{text-align:center;max-width:820px;padding:40px}
+.oc .cl{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:40px}
+.oc h1{font-size:46px;font-weight:800;line-height:1.15;margin-bottom:16px}
+.oc .sub{font-size:21px;color:var(--t2);margin-bottom:40px}
+.oc .div{width:60px;height:1px;background:var(--gold-d);margin:0 auto 32px}
+.hyp{text-align:left;max-width:680px;margin:0 auto 36px;padding:24px 28px;background:var(--bg3);border:1px solid var(--bd)}
+.hyp .hl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.hyp p{font-size:15px;line-height:1.8;color:var(--t2);margin-bottom:12px}
+.hyp p:last-child{margin-bottom:0}
+.hyp .hq{font-size:16px;line-height:1.7;color:var(--gold-l);font-style:italic;padding-top:16px;border-top:1px solid var(--bd);margin-top:16px}
+.thesis{font-size:17px;line-height:1.7;color:var(--gold-l);font-style:italic;max-width:640px;margin:0 auto 48px;padding:20px 28px;border-left:3px solid var(--gold-d);text-align:left}
+.bbtn{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;border:1px solid var(--gold);background:0 0;color:var(--gold);font-family:inherit;font-size:15px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.3s}
+.bbtn:hover{background:var(--gold);color:var(--bg)}
+
+/* HEADER */
+#hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);background:rgba(13,17,23,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1000}
+.ht{font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+.ht .gd{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.hr{display:flex;align-items:center;gap:12px}
+.pw{width:180px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.pf{height:100%;background:var(--gold);border-radius:2px;transition:width .5s;width:0}
+.pl{font-size:11px;color:var(--t3);font-weight:500}
+.cbtn{padding:7px 16px;border:1px solid var(--gold-d);background:0 0;color:var(--gold);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.25s;letter-spacing:.5px}
+.cbtn:hover{background:var(--gold);color:var(--bg)}
+
+/* MAP */
+#map{position:fixed;top:var(--hh);left:0;right:0;bottom:var(--nh);z-index:1}
+.leaflet-control-attribution,.leaflet-control-zoom{display:none!important}
+
+/* LEGEND */
+#legend{position:fixed;top:calc(var(--hh) + 16px);left:16px;background:rgba(20,26,36,.92);backdrop-filter:blur(10px);border:1px solid var(--bd);padding:16px 20px;z-index:500;min-width:220px;max-height:calc(100vh - var(--hh) - var(--nh) - 40px);overflow-y:auto;transition:.3s}
+#legend.col .litems{display:none}
+.lhd{display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:12px}
+#legend.col .lhd{margin-bottom:0}
+.lhd h3{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t2)}
+.ltog{background:0 0;border:0;color:var(--t3);cursor:pointer;font-size:14px;padding:2px}
+.li{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;color:var(--t2)}
+.ldot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* PANEL */
+#panel{position:fixed;top:var(--hh);right:0;width:var(--pw);bottom:var(--nh);background:var(--bgp);border-left:1px solid var(--bd);z-index:800;transform:translateX(100%);transition:transform .45s cubic-bezier(.16,1,.3,1);overflow-y:auto;overflow-x:hidden}
+#panel.open{transform:translateX(0)}
+#panel::-webkit-scrollbar{width:6px}
+#panel::-webkit-scrollbar-track{background:0 0}
+#panel::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.pcl{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(20,26,36,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.pxb{background:0 0;border:1px solid var(--bd);color:var(--t2);width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.2s}
+.pxb:hover{border-color:var(--t3);color:var(--t1)}
+.pnb{display:flex;gap:8px}
+.pnv{padding:6px 14px;border:1px solid var(--bd);background:0 0;color:var(--t2);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;letter-spacing:.5px}
+.pnv:hover{border-color:var(--gold-d);color:var(--gold)}
+.pnv.gl{border-color:rgba(74,158,255,.4);color:var(--blue)}
+.pnv.gl:hover{background:rgba(74,158,255,.1)}
+.pb{padding:32px 28px 40px}
+.pcat{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.pttl{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:24px}
+.psec{margin-bottom:28px}
+.psl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.psl::after{content:'';flex:1;height:1px;background:var(--bd)}
+.ptxt{font-size:14px;line-height:1.75;color:var(--t2)}
+.pdl{list-style:none}
+.pdl li{font-size:13px;line-height:1.6;color:var(--t2);padding:4px 0 4px 16px;position:relative}
+.pdl li::before{content:'';position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--gold-d)}
+.pth{font-size:13px;line-height:1.7;color:var(--t2);padding:16px;background:var(--bg3);border-left:3px solid rgba(74,158,255,.5)}
+.pth strong{color:var(--t1);font-weight:600}
+.psr{font-size:12px;line-height:1.7;color:var(--t3);font-style:italic}
+
+/* ASK ROOM */
+.ar{margin-top:32px;padding:24px;background:var(--amberbg);border:1px solid var(--amberbd)}
+.arh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.arh h3{font-size:15px;font-weight:700;color:var(--amber)}
+.ari{font-size:12px;font-style:italic;color:var(--gold-d);margin-bottom:16px}
+.ar ol{list-style:none;counter-reset:q}
+.ar ol li{counter-increment:q;position:relative;font-size:14px;line-height:1.7;color:var(--gold-l);padding:10px 0 10px 32px;border-bottom:1px solid var(--amberbd)}
+.ar ol li:last-child{border-bottom:0}
+.ar ol li::before{content:counter(q);position:absolute;left:0;top:10px;width:22px;height:22px;border-radius:50%;background:var(--amberbd);color:var(--gold);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* COMPARE OVERLAY */
+#cmp{position:fixed;inset:0;z-index:9000;background:rgba(10,13,18,.96);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s;overflow-y:auto}
+#cmp.open{opacity:1;pointer-events:auto}
+#cmp::-webkit-scrollbar{width:8px}#cmp::-webkit-scrollbar-track{background:0 0}#cmp::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+.cmph{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:rgba(13,17,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.cmph h2{font-size:20px;font-weight:700}
+.cmpx{background:0 0;border:1px solid var(--bd);color:var(--t2);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:.2s}
+.cmpx:hover{border-color:var(--t3);color:var(--t1)}
+.cmpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:24px;padding:32px 40px 60px}
+.cc{background:var(--bg2);border:1px solid var(--bd);padding:28px;transition:border-color .3s}
+.cc:hover{border-color:var(--gold-d)}
+.cc.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold-d)}
+.cc .cy{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.cc h3{font-size:18px;font-weight:700;margin-bottom:14px;line-height:1.3}
+.cc .sl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin:16px 0 6px}
+.cc p{font-size:13px;line-height:1.7;color:var(--t2)}
+.cc .cn{padding:12px;background:var(--bg3);border-left:3px solid var(--gold-d);margin-top:4px}
+.cc .src{font-size:11px;color:var(--t3);font-style:italic;margin-top:12px}
+.cc .cq{margin-top:16px;padding:14px;background:var(--amberbg);border:1px solid var(--amberbd);font-size:13px;line-height:1.65;color:var(--gold-l)}
+.cc .cql{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--amber);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+
+/* DEMO OVERLAY */
+#demo{position:fixed;inset:0;z-index:9000;background:rgba(10,13,18,.96);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s;display:flex;align-items:center;justify-content:center;overflow-y:auto}
+#demo.open{opacity:1;pointer-events:auto}
+.dc{max-width:960px;width:100%;padding:40px}
+.oxb{position:fixed;top:20px;right:24px;background:0 0;border:1px solid var(--bd);color:var(--t2);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;z-index:10;transition:.2s}
+.oxb:hover{border-color:var(--t3);color:var(--t1)}
+.dc h2{font-size:32px;font-weight:800;margin-bottom:8px}
+.dc .ds{font-size:14px;color:var(--t3);margin-bottom:40px}
+.dch{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:40px}
+.chb{text-align:center}
+.chb h4{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:20px}
+.dnw{position:relative;width:220px;height:220px;margin:0 auto 16px}
+.dnw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dnc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dnc .bn{font-size:36px;font-weight:800}
+.dnc .bl{font-size:11px;color:var(--t3)}
+.chl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}
+.chi{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)}
+.chd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bc{margin-top:12px}
+.br{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.brl{width:120px;text-align:right;font-size:12px;color:var(--t2);flex-shrink:0}
+.brt{flex:1;height:24px;background:var(--bg3);border-radius:2px;overflow:hidden;position:relative}
+.brf{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.brv{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700}
+.dn{padding:20px 24px;background:var(--bg3);border-left:3px solid var(--gold-d);font-size:14px;line-height:1.7;color:var(--t2);margin-bottom:28px}
+.dq{padding:20px 24px;background:var(--amberbg);border:1px solid var(--amberbd)}
+.dq .dql{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--amber);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dq p{font-size:14px;line-height:1.7;color:var(--gold-l)}
+
+/* CLOSING */
+#closing{position:fixed;inset:0;z-index:9000;background:rgba(10,13,18,.97);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .4s;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center}
+#closing.open{opacity:1;pointer-events:auto}
+#closing::-webkit-scrollbar{width:8px}#closing::-webkit-scrollbar-track{background:0 0}#closing::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+.clc{max-width:780px;width:100%;padding:60px 40px 80px}
+.clc h2{font-size:36px;font-weight:800;margin-bottom:40px;text-align:center}
+.sp{display:flex;gap:16px;margin-bottom:28px}
+.sn{width:36px;height:36px;border-radius:50%;flex-shrink:0;background:var(--gold-d);color:var(--gold-l);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.st{font-size:16px;line-height:1.7;color:var(--t2);padding-top:6px}
+.mq{margin:48px 0;padding:28px 32px;background:var(--amberbg);border:1px solid var(--amberbd);text-align:center}
+.mq .ml{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.mq p{font-size:17px;line-height:1.7;color:var(--gold-l);font-style:italic}
+.bib{margin-top:48px}
+.bib h3{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.bib h3::after{content:'';flex:1;height:1px;background:var(--bd)}
+.bib ul{list-style:none}
+.bib li{font-size:12px;line-height:1.7;color:var(--t3);padding:4px 0;border-bottom:1px solid rgba(48,54,61,.4)}
+
+/* NAV */
+#nav{position:fixed;bottom:0;left:0;right:0;height:var(--nh);background:rgba(13,17,23,.95);backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:flex;align-items:center;z-index:900;overflow-x:auto;padding:0 12px}
+#nav::-webkit-scrollbar{height:0}
+.ng{display:flex;align-items:center;gap:2px;padding:0 8px;border-right:1px solid var(--bd)}
+.ng:last-child{border-right:0}
+.ngl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);margin-right:6px;white-space:nowrap}
+.ni{padding:8px 14px;border:0;background:0 0;color:var(--t3);font-family:inherit;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;transition:.2s;position:relative}
+.ni:hover{color:var(--t2);background:var(--bg3)}
+.ni.act{color:var(--gold);background:rgba(201,168,76,.08)}
+.ni.act::after{content:'';position:absolute;bottom:-1px;left:20%;right:20%;height:2px;background:var(--gold)}
+
+/* MAP PINS — the key fix: onclick is on the div itself */
+.leaflet-marker-icon{background:none!important;border:none!important}
+.mp{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:#fff;
+  border:2.5px solid rgba(255,255,255,.35);
+  box-shadow:0 2px 14px rgba(0,0,0,.5);
+  cursor:pointer;transition:transform .25s,box-shadow .25s;
+}
+.mp:hover{transform:scale(1.2);box-shadow:0 4px 20px rgba(0,0,0,.7)}
+.mp.act{transform:scale(1.3);box-shadow:0 0 0 7px rgba(201,168,76,.3),0 4px 20px rgba(0,0,0,.7);border-color:var(--gold)}
+.mp.c-fin{background:var(--blue)}.mp.c-gov{background:var(--purple)}.mp.c-edu{background:var(--cyan)}
+.mp.c-nrg{background:var(--gold)}.mp.c-biz{background:var(--orange)}.mp.c-inn{background:var(--green)}
+.mp.c-trd{background:var(--red)}.mp.c-cul{background:var(--pink)}.mp.c-sci{background:#7c8aff}
+.mp.c-str{background:#e06050}
+.plb{font-size:11px;font-weight:600;color:var(--t1);text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.7);white-space:nowrap;text-align:center}
+
+@media(max-width:900px){
+  :root{--pw:100%}
+  .cmpg{grid-template-columns:1fr;padding:20px}
+  .dch{grid-template-columns:1fr}
+  .oc h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<!-- OPENING -->
+<div id="opening">
+  <div class="oc">
+    <div class="cl">Comparative Institutional Systems</div>
+    <h1>Institutional Modernity<br>Without Cultural Transformation</h1>
+    <div class="sub">The United Arab Emirates as a Global Case Study</div>
+    <div class="div"></div>
+    <div class="hyp">
+      <div class="hl">Research Question</div>
+      <p>Western institutional economics holds that modern capitalism requires a specific cultural substrate &mdash; impersonal trust, transparent rule of law, democratic accountability, and what Joseph Henrich calls "WEIRD psychology." These are considered prerequisites, not optional features.</p>
+      <p>The UAE challenges that assumption directly. In less than 50 years, it has constructed the institutional architecture of a modern capitalist economy &mdash; independent courts operating English common law, sovereign wealth funds with longer time horizons than any democracy, free trade zones with full foreign ownership, and a logistics hub that global commerce depends on &mdash; all without the cultural transformation that theory says is required.</p>
+      <div class="hq">Can a state build the institutional hardware of Western capitalism without installing the cultural software? And if the hardware works without the software &mdash; what does that tell us about whether the software was ever necessary in the first place?</div>
+    </div>
+    <div class="thesis">"The UAE has built the hardware of Western capitalism without installing the software. The question is whether the hardware can run on its own."</div>
+    <button class="bbtn" onclick="begin()">Enter the Map <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="ht"><span class="gd"></span>Institutional Modernity Without Cultural Transformation &mdash; UAE</div>
+  <div class="hr">
+    <div class="pw"><div class="pf" id="pf"></div></div>
+    <span class="pl" id="plbl">0 / 16</span>
+    <button class="cbtn" onclick="toggleCmp()">Compare Global Cases</button>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="map"></div>
+
+<!-- LEGEND -->
+<div id="legend">
+  <div class="lhd" onclick="togLeg()"><h3>Map Legend</h3><button class="ltog" id="ltogi">&#9660;</button></div>
+  <div class="litems" id="litems"></div>
+</div>
+
+<!-- PANEL -->
+<div id="panel">
+  <div class="pcl">
+    <button class="pxb" onclick="closeP()">&times;</button>
+    <div class="pnb">
+      <button class="pnv gl" onclick="showLinked()">Linked Global Cases</button>
+      <button class="pnv" onclick="navP(-1)">&larr; Prev</button>
+      <button class="pnv" onclick="navP(1)">Next &rarr;</button>
+    </div>
+  </div>
+  <div class="pb" id="pb"></div>
+</div>
+
+<!-- COMPARE -->
+<div id="cmp">
+  <div class="cmph"><h2>Compare Global Cases</h2><button class="cmpx" onclick="toggleCmp()">&times;</button></div>
+  <div class="cmpg" id="cmpg"></div>
+</div>
+
+<!-- DEMO -->
+<div id="demo">
+  <button class="oxb" onclick="closeDem()">&times;</button>
+  <div class="dc">
+    <h2>Who Actually Lives in This Experiment?</h2>
+    <div class="ds">UAE Population Demographics &mdash; The Most Important Single Fact</div>
+    <div class="dch">
+      <div class="chb">
+        <h4>Citizens vs. Expatriates</h4>
+        <div class="dnw">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--bg3)" stroke-width="12"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--gold)" stroke-width="12" class="de" style="stroke-dasharray:0 251.3"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--blue)" stroke-width="12" class="dc2" style="stroke-dasharray:0 251.3;stroke-dashoffset:-223.7"/>
+          </svg>
+          <div class="dnc"><span class="bn">89%</span><span class="bl">Expatriates</span></div>
+        </div>
+        <div class="chl">
+          <div class="chi"><span class="chd" style="background:var(--gold)"></span>Expatriates ~89%</div>
+          <div class="chi"><span class="chd" style="background:var(--blue)"></span>Emirati Citizens ~11%</div>
+        </div>
+      </div>
+      <div class="chb">
+        <h4>Expatriate Nationality Breakdown</h4>
+        <div class="bc">
+          <div class="br"><span class="brl">South Asian</span><div class="brt"><div class="brf" style="width:0%;background:var(--gold)" data-t="59"></div><span class="brv">~59%</span></div></div>
+          <div class="br"><span class="brl">Other Arab</span><div class="brt"><div class="brf" style="width:0%;background:var(--blue)" data-t="17"></div><span class="brv">~17%</span></div></div>
+          <div class="br"><span class="brl">Western</span><div class="brt"><div class="brf" style="width:0%;background:var(--green)" data-t="9"></div><span class="brv">~9%</span></div></div>
+          <div class="br"><span class="brl">SE Asian</span><div class="brt"><div class="brf" style="width:0%;background:var(--purple)" data-t="11"></div><span class="brv">~11%</span></div></div>
+          <div class="br"><span class="brl">Other</span><div class="brt"><div class="brf" style="width:0%;background:var(--t3)" data-t="4"></div><span class="brv">~4%</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dch" style="margin-bottom:32px">
+      <div class="chb" style="grid-column:1/-1">
+        <h4>Emirati Employment by Sector</h4>
+        <div class="bc" style="max-width:500px;margin:0 auto">
+          <div class="br"><span class="brl">Government / Military</span><div class="brt"><div class="brf" style="width:0%;background:var(--blue)" data-t="87"></div><span class="brv">~87%</span></div></div>
+          <div class="br"><span class="brl">Private Sector</span><div class="brt"><div class="brf" style="width:0%;background:var(--green)" data-t="13"></div><span class="brv">~13%</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dn"><strong>Why this matters:</strong> The UAE's institutional experiment is overwhelmingly staffed by non-citizens with no permanent legal stake in the country's future. Only ~13% of Emirati citizens work in the private sector. The DIFC, the free zones, Jebel Ali, and the innovation districts are almost entirely operated by expatriates on temporary contracts. Can institutions endure if the people who operate them are systematically temporary?</div>
+    <div class="dq">
+      <div class="dql"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Ask the Room</div>
+      <p>89% of the people living inside the UAE's western institutional framework have no path to citizenship and no permanent stake in the country's future. Does an institutional experiment count as successful if the people running it are all guests?</p>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSING -->
+<div id="closing">
+  <button class="oxb" onclick="closeClo()">&times;</button>
+  <div class="clc">
+    <h2>Does the Scaffolding Hold?</h2>
+    <div class="sp"><div class="sn">1</div><div class="st"><strong>The hardware can be imported.</strong> The UAE has proven that institutional infrastructure &mdash; independent courts operating foreign law, transparent contract enforcement, sovereign wealth governance, world-class logistics &mdash; can be deliberately constructed by a state with sufficient resources and political will. The DIFC, free zones, DP World, and sovereign wealth funds produce measurable institutional outputs that international markets price as genuine.</div></div>
+    <div class="sp"><div class="sn">2</div><div class="st"><strong>The operators are temporary.</strong> The demographic reality reveals the institutional hardware is operated almost entirely by non-citizens with no permanent legal stake. Only ~11% of the population are Emirati citizens, and ~87% of those work for government. The knowledge economy, the financial sector, the logistics infrastructure &mdash; all staffed by expatriates on renewable visas.</div></div>
+    <div class="sp"><div class="sn">3</div><div class="st"><strong>The unanswered question.</strong> Henrich argues WEIRD institutions produce WEIRD psychology over generational timescales. The UAE has built the systems but largely exempted its own citizens from operating inside them. What happens when the scaffolding has to hold weight on its own &mdash; when oil revenues decline, when geopolitical conditions shift, when the temporary operators leave?</div></div>
+    <div class="mq">
+      <div class="ml">The Master Question &mdash; Open to the Room</div>
+      <p>Is the UAE a replicable development model for the 21st century &mdash; or a historically unique experiment made possible by a specific combination of oil wealth, geographic position, small citizen population, and extraordinary leadership that cannot be copied elsewhere?</p>
+    </div>
+    <div class="bib">
+      <h3>Full Bibliography</h3>
+      <ul>
+        <li>Amsden, A. <em>Asia's Next Giant</em> (1989), Oxford University Press.</li>
+        <li>Bakar, N. "Free Zones and Economic Development in the UAE" (2021).</li>
+        <li>Barr, M. <em>Lee Kuan Yew: The Beliefs Behind the Man</em> (2000).</li>
+        <li>Beck, T. &amp; Seru, A. "Short-Termism in American Capitalism" (course reading).</li>
+        <li>Clark, G. <em>A Farewell to Alms</em> (2007), Princeton University Press.</li>
+        <li>Cochrane, J. "Lessons from the Financial Crisis" (course reading).</li>
+        <li>DIFC Annual Report 2023; DIFC Courts Annual Review 2023.</li>
+        <li>DP World Annual Report 2023.</li>
+        <li>Fairless, T. "Germany's Fiscal Reckoning" (2025), <em>WSJ</em> (course reading).</li>
+        <li>Friedman, T.L. "How We Broke the World," <em>NYT</em> (course reading).</li>
+        <li>Henrich, J. <em>The WEIRDest People in the World</em> (2020).</li>
+        <li>Hvidt, M. "The Dubai Model" (2009), <em>Cambridge Review of International Affairs</em>.</li>
+        <li>IMF Article IV &mdash; UAE (2023); IMF World Economic Outlook.</li>
+        <li>Ip, G. "America's New State Capitalism" (2025), <em>WSJ</em> (course reading).</li>
+        <li>IRENA Annual Report 2023; Masdar Annual Sustainability Report 2024.</li>
+        <li>Kanna, A. <em>Dubai: The City as Corporation</em> (2011).</li>
+        <li>Krugman, P. "How Did Economists Get It So Wrong?" <em>NYT</em> (course reading).</li>
+        <li>Mubadala &amp; ADIA Annual Reports 2023; ADNOC Annual Report 2023.</li>
+        <li>Pistor, K. <em>The Code of Capital</em> (2019), Princeton University Press.</li>
+        <li>RAKEZ Annual Report 2023; UAE Ministry of Economy.</li>
+        <li>Resource Governance Index 2023.</li>
+        <li>Robinson, J.A. &amp; Acemoglu, D. <em>Why Nations Fail</em> (2012).</li>
+        <li>Streeck, W. <em>Buying Time</em> (2014), Verso Books.</li>
+        <li>The Economist, "How to Get Rich in the 21st Century" (course reading).</li>
+        <li>UAE Space Agency; Mohammed bin Rashid Space Centre.</li>
+        <li>UNCTAD Maritime Transport Review 2023.</li>
+        <li>WIPO Global Innovation Index 2023.</li>
+        <li>World Bank &mdash; Doing Business Index; East Asian Miracle Report (1993).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ====== CATEGORIES ====== */
+const CATS = {
+  fin: {l:'Finance & Legal',     c:'#4a9eff', css:'c-fin', ic:'\u2696'},
+  gov: {l:'Government & Capital',c:'#a371f7', css:'c-gov', ic:'\u2605'},
+  edu: {l:'Education & Culture', c:'#39d2c0', css:'c-edu', ic:'\u270E'},
+  nrg: {l:'Energy & Resources',  c:'#c9a84c', css:'c-nrg', ic:'\u26A1'},
+  biz: {l:'Business & Free Zones',c:'#db6d28',css:'c-biz', ic:'\u25C6'},
+  inn: {l:'Innovation & Tech',   c:'#3fb950', css:'c-inn', ic:'\u2699'},
+  trd: {l:'Trade & Logistics',   c:'#f47067', css:'c-trd', ic:'\u2693'},
+  cul: {l:'Cultural Diplomacy',  c:'#e078c0', css:'c-cul', ic:'\u265B'},
+  sci: {l:'Science & Space',     c:'#7c8aff', css:'c-sci', ic:'\u2600'},
+  str: {l:'Strategic Infrastructure',c:'#e06050',css:'c-str',ic:'\u26EE'}
+};
+
+/* ====== PIN DATA ====== */
+const PINS = [
+  /* 0 */ {
+    id:'difc', lat:25.2130, lng:55.2800, label:'DIFC, Dubai', cat:'fin',
+    title:'The DIFC Experiment \u2014 Importing the Rule of Law',
+    content:'The Dubai International Financial Centre is a financially and legally autonomous zone operating English common law within an absolute monarchy. Established in 2004, it has its own courts, company registry, and regulatory framework independent of UAE federal law. DIFC court judgments are enforceable internationally. By 2023 the DIFC housed over 4,000 registered companies and its courts handled over 2,000 cases annually. This represents the world\u2019s most explicit attempt to transplant Western institutional trust infrastructure \u2014 impersonal contract enforcement, transparent legal precedent, independent judiciary \u2014 without the democratic accountability that Western legal theorists argue is necessary to sustain it.',
+    data:['DIFC registered companies: ~200 (2004) to 4,000+ (2023)','DIFC courts: 2,000+ cases annually by 2023','UAE ranked 16th globally for contract enforcement (World Bank, 2020)','FDI into Dubai increased ~340% in the decade post-DIFC'],
+    theory:'<strong>Robinson</strong> argues institutions require political accountability. <strong>Clark</strong> counters that outcomes matter regardless of mechanism. <strong>Henrich</strong>: WEIRD institutions require WEIRD psychology \u2014 does the DIFC produce it or merely simulate it?',
+    sources:'DIFC Annual Report 2023; World Bank Doing Business Index; Pistor, <em>The Code of Capital</em> (2019); DIFC Courts Annual Review 2023.',
+    qs:['If a legal system produces reliable outcomes but has no democratic accountability, does it qualify as rule of law \u2014 or just rule by law? What\u2019s the difference and does it matter economically?','The DIFC operates English common law inside an Islamic monarchy. Can you think of other examples where a country has successfully run parallel legal systems? What were the long-term results?','Henrich argues WEIRD psychology develops over generations inside WEIRD institutions. The DIFC has operated for only 20 years \u2014 is that long enough to start seeing psychological change in its participants?'],
+    linked:['singapore','germany','crisis2008']
+  },
+  /* 1 */ {
+    id:'adia', lat:24.4539, lng:54.3773, label:'Abu Dhabi', cat:'gov',
+    title:'Mubadala and ADIA \u2014 State Capitalism With a Long Time Horizon',
+    content:'Abu Dhabi operates two of the world\u2019s most significant sovereign wealth funds. ADIA manages an estimated $790 billion in assets since 1976. Mubadala ($284 billion AUM) is explicitly used as industrial policy \u2014 strategic investments in aerospace, semiconductors, renewable energy, and AI. Unlike democratic sovereign wealth funds constrained by electoral cycles, ADIA and Mubadala operate with 20\u201350 year investment horizons, directly challenging the short-termism critique applied to Western shareholder capitalism.',
+    data:['ADIA AUM: ~$790 billion (est. 2023)','Mubadala AUM: ~$284 billion (2023)','Investment horizon: 20\u201350 years vs. quarterly reporting','Norway\u2019s Government Pension Fund (comparator): ~$1.4 trillion AUM'],
+    theory:'<strong>Greg Ip</strong>\u2019s state capitalism framework: state-directed investment outperforming democratic allocation under certain conditions. <strong>Beck and Seru</strong>: removing electoral cycles removes short-term pressure.',
+    sources:'ADIA Annual Review 2023; Mubadala Annual Report 2023; Sovereign Wealth Fund Institute; IMF Article IV UAE 2023.',
+    qs:['ADIA and Mubadala have no shareholders and no electoral cycle. Does removing those pressures produce better long-term investment decisions \u2014 or just remove accountability entirely?','When a state sovereign wealth fund invests in a foreign company, is that state capitalism or smart portfolio diversification? Where do you draw the line?','Norway\u2019s fund has full public transparency; the UAE funds have minimal disclosure. Does transparency change institutional quality of long-term investment, or just the politics?'],
+    linked:['skorea','usa','crisis2008']
+  },
+  /* 2 */ {
+    id:'sharjah', lat:25.2880, lng:55.4580, label:'Sharjah', cat:'edu',
+    title:'The Conservative Counterweight \u2014 Institutional Diversity Within One Country',
+    content:'Sharjah sits 15 minutes from Dubai but operates under significantly more conservative social laws \u2014 alcohol is banned, stricter dress codes apply, Islamic finance dominates. It has positioned itself as the cultural and educational emirate, home to the highest concentration of universities in the UAE. This internal variation demonstrates that the westernized institutional framework is not uniformly adopted even within the federation.',
+    data:['16+ universities \u2014 highest concentration in the UAE','Alcohol banned emirate-wide (vs. Dubai\u2019s licensed sale)','Islamic finance market share: ~70% vs. ~30% in Dubai (est.)','Tourism: ~2M visitors (2023) vs. Dubai ~17M'],
+    theory:'<strong>Henrich</strong> on institutional variation and psychological diversity: different environments create natural experiments. <strong>Path dependency</strong> explains divergence even within close geographic proximity.',
+    sources:'Sharjah Investment and Development Authority; UNESCO Institute for Statistics; UAE Federal Competitiveness and Statistics Centre.',
+    qs:['Does internal institutional diversity strengthen the UAE federation by offering options \u2014 or create friction that will eventually require resolution?','Sharjah invested in universities, Dubai in financial infrastructure. Which institutional bet has higher long-term return \u2014 and why?','Would you expect Sharjah and Dubai to develop measurably different psychological profiles over the next generation? What evidence would you look for?'],
+    linked:['saudi']
+  },
+  /* 3 */ {
+    id:'adnoc', lat:24.4870, lng:54.3555, label:'ADNOC HQ', cat:'nrg',
+    title:'The Resource Curse Avoided? Oil Wealth as Institutional Seed Capital',
+    content:'The UAE holds the world\u2019s seventh largest proven oil reserves, almost entirely in Abu Dhabi. Unlike most petrostates exhibiting classic resource curse symptoms, the UAE has used hydrocarbon revenues as deliberate seed capital for institutional construction. ADNOC has been restructured with private sector governance norms, listing subsidiaries on public markets. Oil revenues funded the DIFC, sovereign wealth funds, free zones, and education investments.',
+    data:['UAE proven reserves: ~98 billion barrels (7th globally)','Oil revenue as % of GDP: ~70% (1980s) to ~30% (2023 est.)','ADNOC Distribution IPO (2017): raised $851 million','UAE institutional quality: top 25 globally vs. Nigeria 136th, Venezuela 188th'],
+    theory:'<strong>The Economist</strong> on resource-based vs. manufacturing-based development. <strong>Clark vs. Robinson</strong>: the UAE case complicates both \u2014 institutions deliberately constructed outside democratic process. Washington Consensus critique: the UAE violated nearly every recommendation and succeeded.',
+    sources:'ADNOC Annual Report 2023; IMF World Economic Outlook; Resource Governance Index 2023; Hvidt, "The Dubai Model" (2009).',
+    qs:['What specific decisions did the UAE make differently from Nigeria or Venezuela \u2014 institutions, culture, or individual leadership?','Is ADNOC\u2019s restructuring genuine institutional reform or window dressing to attract foreign capital?','If oil prices had stayed at 1990s levels, does any of this happen? What does that tell you about resources vs. institutions vs. culture?'],
+    linked:['saudi','crisis2008']
+  },
+  /* 4 */ {
+    id:'rak', lat:25.6741, lng:55.7846, label:'RAK Free Zone', cat:'biz',
+    title:'The Free Zone Model \u2014 45 Free Zones and the Fragmentation of Institutional Space',
+    content:'The UAE operates over 45 free zones, each with its own regulatory framework. RAK FTZ allows 100% foreign ownership, zero corporate tax historically, and minimal regulation. The free zone model is the UAE\u2019s most radical institutional innovation: instead of reforming the entire national legal framework, the UAE created dozens of parallel institutional spaces. Foreign businesses operate inside; Emirati social life continues outside. This is institutional compartmentalization as explicit state strategy.',
+    data:['45+ free zones and growing (2023)','60,000+ registered companies in free zones (est.)','Free zone contribution to non-oil GDP: ~30% (est.)','RAK FZ: 15,000+ entities across 50+ sectors'],
+    theory:'<strong>Dual legal systems</strong>: institutional shells where Western law operates without requiring societal adoption. <strong>Henrich</strong>: can institutional shells sustain without cultural transformation? <strong>Robinson</strong>: institutions without political constituencies are fragile.',
+    sources:'UAE Ministry of Economy; RAKEZ Annual Report 2023; World Bank Investment Climate Assessment; Bakar (2021).',
+    qs:['Is the free zone model genuinely innovative \u2014 or a way of avoiding the hard work of actual institutional reform?','Does internal competition between 45+ free zones produce better outcomes or a race to the bottom?','Free zones serve foreign businesses, not citizens. Who defends them if a future ruler decides they no longer serve elite interests?'],
+    linked:['singapore','saudi']
+  },
+  /* 5 */ {
+    id:'expo', lat:24.9609, lng:55.1507, label:'Expo City', cat:'inn',
+    title:'Buying a Knowledge Economy \u2014 Can Human Capital Be Imported?',
+    content:'Expo 2020 Dubai was converted into Expo City, a permanent innovation district. The Golden Visa program offers 10-year renewable residency to investors, entrepreneurs, and scientists \u2014 over 150,000 issued by 2023. However, the knowledge economy is almost entirely staffed by imported human capital. There is a structural tension between domestically-rooted innovation and a demographic reality where innovators have no citizenship stake.',
+    data:['Golden Visas issued: 150,000+ by 2023','Global Innovation Index: 32nd (2023), up from 47th (2015)','R&D spending: ~1.3% of GDP vs. OECD avg. ~2.7%','Non-citizen graduate retention: estimated below 40% at 5 years'],
+    theory:'<strong>Henrich</strong>: can WEIRD psychology be imported with WEIRD people? <strong>The Economist</strong> on leapfrogging industrialization. <strong>Beck and Seru</strong>: does imported human capital create lasting value or temporary capacity?',
+    sources:'UAE Government Portal; WIPO Global Innovation Index 2023; Kanna, <em>Dubai: The City as Corporation</em> (2011).',
+    qs:['Silicon Valley also relies on imported talent. Is there a meaningful institutional difference between the UAE\u2019s Golden Visa and America\u2019s H1-B?','If you know you\u2019ll never belong to the country you\u2019re building in, does that change how you invest effort and loyalty?','If the UAE imports people who already have WEIRD psychology, does it bypass cultural transformation or just postpone it?'],
+    linked:['skorea','singapore','usa']
+  },
+  /* 6 */ {
+    id:'jebel', lat:25.0117, lng:55.0620, label:'Jebel Ali Port', cat:'trd',
+    title:'Jebel Ali \u2014 The Entrep\u00f4t Strategy and the Geography of Institutional Trust',
+    content:'Jebel Ali, operated by DP World, is the largest port in the Middle East and ninth largest globally (~14.5 million TEUs annually). Its success is not primarily geographic \u2014 it\u2019s institutional. Shipping companies choose Jebel Ali for reliable contract enforcement, efficient customs, and legal certainty. The port is a direct revenue-generating expression of the institutional trust the DIFC was designed to create.',
+    data:['Annual volume: ~14.5 million TEUs (2023)','DP World: 78 terminals across 40+ countries','Jebel Ali Free Zone: 8,700+ companies from 140 countries','UAE trade as % of GDP: ~168% (among highest globally)'],
+    theory:'<strong>Institutional trust as tradeable asset</strong>: the economic return on institutional investment is measurable in port revenue. <strong>Robinson</strong> on returns to good institutions. <strong>Greg Ip</strong>: DP World is nominally private but remains a tool of state strategy.',
+    sources:'DP World Annual Report 2023; UNCTAD Maritime Transport Review 2023; Jebel Ali Free Zone Authority.',
+    qs:['Institutional quality has a direct dollar value in port revenue. How would you quantify what UAE\u2019s institutional investment is actually worth?','Is DP World\u2019s global expansion a geopolitical instrument \u2014 like China\u2019s COSCO \u2014 or genuinely commercial?','If US-China trade flows are permanently reduced, what happens to Jebel Ali\u2019s transshipment model?'],
+    linked:['usa','skorea','crisis2008']
+  },
+  /* 7 — NEW */ {
+    id:'masdar', lat:24.4300, lng:54.6150, label:'Masdar City', cat:'inn',
+    title:'Masdar City \u2014 Can You Engineer Sustainability Into Institutional DNA?',
+    content:'Launched in 2006 as a $22 billion state-funded project, Masdar City was designed to be the world\u2019s most sustainable urban development. Built by Mubadala, it hosts the International Renewable Energy Agency (IRENA), the Mohamed bin Zayed University of Artificial Intelligence, and the UAE Space Agency. By 2025, roughly 15,000 people live and work across the 3.8 km\u00b2 site with LEED Platinum certification. Masdar represents the UAE\u2019s attempt to leapfrog into post-carbon institutional leadership \u2014 a petrostate positioning itself as a global authority on renewable energy governance.',
+    data:['$22 billion initial investment (2006)','15,000 residents/workers on 3.8 km\u00b2 (2025)','Hosts IRENA headquarters (since 2015)','LEED Communities Platinum Certification \u2014 largest in UAE','22.7% reduction in energy use intensity (2024)'],
+    theory:'<strong>Institutional signaling</strong>: a petrostate hosting the global renewable energy agency is a deliberate credibility play. <strong>Robinson</strong>: can institutions for sustainability be constructed top-down? <strong>Clark</strong>: does living in a sustainable city change norms, or do norms need to change first?',
+    sources:'Masdar Annual Sustainability Report 2024; IRENA Annual Report 2023; Mubadala Investment Company.',
+    qs:['A petrostate hosts the global headquarters of renewable energy governance. Is this genuine institutional leadership or sophisticated greenwashing?','Masdar City was designed to engineer sustainable behavior through architecture and regulation. Does building the environment change the culture, or does it just constrain behavior temporarily?','If the UAE\u2019s post-carbon institutions succeed, does that validate or undermine the argument that only democracies can solve collective action problems like climate change?'],
+    linked:['germany','skorea']
+  },
+  /* 8 — NEW */ {
+    id:'louvre', lat:24.5339, lng:54.3983, label:'Louvre Abu Dhabi', cat:'cul',
+    title:'The Louvre Abu Dhabi \u2014 Buying Cultural Legitimacy',
+    content:'The Louvre Abu Dhabi opened in 2017 on Saadiyat Island under a $1.6 billion, 30-year agreement with France. It is described as "France\u2019s largest cultural project abroad." The museum represents the UAE\u2019s most explicit investment in cultural soft power \u2014 purchasing not just a brand name but an entire framework for presenting universal human heritage. For Abu Dhabi, this is institutional legitimacy-building through cultural capital; for France, it\u2019s revenue that funds domestic museum operations.',
+    data:['$1.6 billion total agreement with France (2007)','30-year licensing deal for the Louvre name','~3.2 million visitors since 2017 opening','Part of Saadiyat Cultural District (Guggenheim Abu Dhabi forthcoming)'],
+    theory:'<strong>Cultural capital as institutional infrastructure</strong>: Bourdieu\u2019s framework applied at the state level. <strong>Soft power</strong> (Nye): the museum is a deliberate instrument for reshaping international perceptions. <strong>Henrich</strong>: does curating universal heritage create cross-cultural institutional norms?',
+    sources:'Louvre Abu Dhabi Official Statistics; Tourism and Culture Authority Abu Dhabi; Wolff, D. "Desert and Light: The Louvre Abu Dhabi and Cultural Diplomacy" (2020).',
+    qs:['Can a country buy cultural legitimacy? If the Louvre Abu Dhabi successfully reshapes how the world perceives the UAE, does the mechanism matter?','France sold its most prestigious cultural brand to a Gulf monarchy. What does this transaction reveal about the economic value of institutional prestige?','The museum presents art through a "universal civilization" lens, deliberately de-emphasizing national origins. Is this genuine cosmopolitanism or a strategy to avoid confronting cultural differences?'],
+    linked:['singapore','germany']
+  },
+  /* 9 — NEW */ {
+    id:'dic', lat:25.0987, lng:55.1631, label:'Dubai Internet City', cat:'inn',
+    title:'Dubai Internet City \u2014 Building a Tech Ecosystem by Decree',
+    content:'Founded in 1999, Dubai Internet City was one of the first technology-specific free zones globally. It now contributes approximately 65% of Dubai\u2019s technology GDP and has added AED 100 billion to Dubai\u2019s GDP over 15 years. Home to thousands of companies from startups to Fortune 500 firms including Google, Microsoft, and Meta, it demonstrates the free zone model applied to knowledge industries. The question is whether clustering tech companies in a zone creates a genuine innovation ecosystem or merely a tax-efficient office park.',
+    data:['Founded 1999 \u2014 one of world\u2019s first tech free zones','~65% of Dubai\u2019s technology GDP (2024)','AED 100 billion contribution to Dubai GDP over 15 years','Hosts Google, Microsoft, Meta, LinkedIn regional HQs'],
+    theory:'<strong>Cluster theory</strong> (Porter): does co-location of tech firms generate the knowledge spillovers that drive innovation \u2014 or does innovation require deeper cultural conditions? <strong>Henrich</strong>: tech clusters in WEIRD societies emerged organically; can they be manufactured?',
+    sources:'Dubai Internet City Official; TECOM Group Reports; UAE Ministry of Economy; World Economic Forum Dubai Digital Report.',
+    qs:['Silicon Valley emerged organically from universities, military contracts, and counterculture. Dubai Internet City was built by government decree. Can you manufacture the conditions for innovation, or does it require organic cultural ingredients?','DIC houses the regional headquarters of American tech giants. Are these companies actually innovating in Dubai, or just using it as a sales office for the Middle East? Does the distinction matter?','If AI and remote work reduce the importance of physical co-location, does the entire free zone model for tech become obsolete?'],
+    linked:['singapore','usa']
+  },
+  /* 10 — NEW */ {
+    id:'adgm', lat:24.4965, lng:54.3879, label:'ADGM', cat:'fin',
+    title:'ADGM \u2014 When Abu Dhabi Built Its Own DIFC',
+    content:'The Abu Dhabi Global Market, established in 2015 on Al Maryah Island, directly applies English common law and operates as a separate jurisdiction within Abu Dhabi. Unlike DIFC\u2019s two-decade head start, ADGM differentiated by becoming one of the first regulators globally to create a dedicated framework for crypto assets and virtual asset service providers. This represents institutional competition within the UAE itself \u2014 two emirates building rival common-law financial centers, each innovating to attract different segments of global capital.',
+    data:['Established 2015 on Al Maryah Island, Abu Dhabi','First-mover on crypto asset regulation (globally)','Directly applies English common law (vs. DIFC\u2019s own statutes)','Growing focus on sustainable finance and fintech'],
+    theory:'<strong>Institutional competition</strong>: internal rivalry between Dubai and Abu Dhabi drives regulatory innovation. <strong>Tiebout competition</strong> applied within a federation: jurisdictions compete for mobile capital by offering differentiated institutional packages.',
+    sources:'ADGM Official; Ogier "Overview of DIFC and ADGM" (2023); Financial Services Regulatory Authority Reports.',
+    qs:['Two emirates in the same country built rival English common-law financial centers. Does this internal competition improve institutional quality or fragment the UAE\u2019s brand?','ADGM moved first on crypto regulation while DIFC was more cautious. In a world of rapid financial innovation, is regulatory speed or regulatory caution the better institutional strategy?','If both DIFC and ADGM succeed, what does that tell us about whether institutional quality comes from design or from competition?'],
+    linked:['singapore','germany']
+  },
+  /* 11 — NEW */ {
+    id:'mbrsc', lat:25.2360, lng:55.3395, label:'MBRSC, Dubai', cat:'sci',
+    title:'The Hope Probe \u2014 A Mars Mission as Nation-Building',
+    content:'In February 2021, the UAE\u2019s Hope probe entered Mars orbit, making the UAE the fifth country and first Arab nation to reach Mars. The mission was led by the Mohammed bin Rashid Space Centre (MBRSC) and developed in partnership with University of Colorado Boulder, Arizona State University, and UC Berkeley. The strategic purpose was explicitly institutional: build domestic scientific capacity through international knowledge transfer, and signal to the world that a Gulf state can compete at the frontier of human achievement. The Hope mission employed a workforce where the average age was 27.',
+    data:['First Arab nation to reach Mars (Feb 2021)','Average age of mission team: 27','Developed 2014\u20132020 via knowledge transfer with 3 US universities','UAE Space Agency established 2014; MBRSC established 2015'],
+    theory:'<strong>Institutional prestige as development strategy</strong>: space programs signal state capacity and attract talent. <strong>Knowledge transfer</strong> vs. knowledge creation: the UAE deliberately used the mission as a training program, not just a scientific one. <strong>Robinson</strong>: can a small state build frontier scientific institutions without the democratic research culture that typically produces them?',
+    sources:'UAE Space Agency; MBRSC Official; Emirates Mars Mission; Scientific American (2021).',
+    qs:['The Hope mission was explicitly designed as a knowledge transfer exercise \u2014 UAE engineers learned from American universities. Does this produce genuine institutional capacity, or just one-off project capability?','A country of 1 million citizens reached Mars. Does this validate the UAE\u2019s institutional model, or was it essentially a purchased capability that could disappear with the next budget cycle?','Space programs in the US and USSR emerged from military competition. The UAE\u2019s emerged from a development strategy. Does the motivation behind an institution affect its long-term sustainability?'],
+    linked:['skorea','singapore']
+  },
+  /* 12 — NEW */ {
+    id:'fujairah', lat:25.1288, lng:56.3264, label:'Fujairah', cat:'str',
+    title:'Fujairah \u2014 Strategic Depth Beyond the Strait of Hormuz',
+    content:'Fujairah is the only UAE emirate on the Gulf of Oman, outside the Strait of Hormuz chokepoint. The Habshan\u2013Fujairah pipeline (operational 2012) bypasses the Strait entirely with 2 million barrels/day capacity. Fujairah has become the world\u2019s second-largest bunkering hub with ~18 million cubic meters of oil storage. ADNOC is building the world\u2019s largest underground oil storage facility there. This represents institutional risk management at the geopolitical level \u2014 the UAE has built physical infrastructure to eliminate its most dangerous strategic vulnerability.',
+    data:['Habshan\u2013Fujairah pipeline: 2M barrels/day capacity (2012)','World\u2019s 2nd largest bunkering hub','~18 million m\u00b3 oil storage capacity','ADNOC underground storage: 42 million additional barrels planned'],
+    theory:'<strong>Institutional risk management</strong>: the pipeline is an insurance policy against Strait of Hormuz closure, converting a geographic vulnerability into an institutional advantage. <strong>State capacity</strong>: only a centralized authoritarian state could execute a $3.3B strategic pipeline without democratic debate or NIMBY opposition.',
+    sources:'Port of Fujairah; Fujairah Oil Terminal; ADNOC Strategic Reports; MEED "Fujairah as Strategic Oil Hub."',
+    qs:['The Fujairah pipeline was a $3.3B strategic decision made by rulers without public debate. Democratic states struggle to build critical infrastructure due to political opposition. Is authoritarian decision-making an institutional advantage for strategic infrastructure?','Fujairah\u2019s importance depends entirely on the Strait of Hormuz remaining a geopolitical risk. If Iran\u2019s threat recedes, does Fujairah\u2019s strategic value collapse? What does that tell you about institutions built around specific threats?','The UAE has invested billions in infrastructure to bypass a chokepoint. Meanwhile, it also invests in diplomacy with Iran. Is redundancy wasteful or wise institutional design?'],
+    linked:['saudi','crisis2008']
+  }
+];
+
+/* ====== GLOBAL CASES ====== */
+const GC = [
+  {id:'skorea',cy:'South Korea',t:'The East Asian Manufacturing Model',
+   s:'South Korea\u2019s state-directed industrialization through chaebols and export-led manufacturing represents the most successful prior example of deliberate institutional construction for development.',
+   th:'<strong>Robinson</strong> \u2014 institutions can be deliberately constructed. <strong>Clark</strong> \u2014 cultural transformation accompanied institutional change.',
+   cn:'The UAE attempts a similar leap but from a rentier base, in a post-globalization environment where the export-led ladder may be unavailable.',
+   src:'Amsden, <em>Asia\u2019s Next Giant</em> (1989); World Bank East Asian Miracle Report (1993).',
+   q:'South Korea built capacity through manufacturing discipline \u2014 millions of workers inside factories for decades. The UAE skipped that entirely. Can you build the institutional outputs of industrialization without going through it?'},
+  {id:'singapore',cy:'Singapore',t:'Authoritarian Institutions That Actually Work',
+   s:'Singapore: common law institutions, open capital markets, authoritarian governance, zero tolerance for corruption. GDP per capita from $500 (1965) to $65,000+ today.',
+   th:'Challenges <strong>Robinson</strong>\u2019s requirement for democratic accountability; supports <strong>Clark</strong>\u2019s cultural transformation thesis (Lee Kuan Yew explicitly engineered social norms).',
+   cn:'UAE modeled institutions on Singapore. Key difference: Singapore transformed its citizens; UAE has largely exempted its citizens from market discipline.',
+   src:'Barr, <em>Lee Kuan Yew</em> (2000); World Bank Singapore Country Report.',
+   q:'Lee Kuan Yew subjected his citizens to market discipline and meritocracy. UAE rulers shielded Emirati citizens through oil-funded welfare. Does that make the UAE model fundamentally less sustainable?'},
+  {id:'germany',cy:'Germany',t:'Ordoliberalism and Constitutional Constraints',
+   s:'Germany embedded market rules into constitutional structure \u2014 debt brake, independent Bundesbank, co-determination. Designed as commitment devices, then abandoned under geopolitical pressure.',
+   th:'Institutions as <strong>commitment devices</strong>; path dependency; even constitutionalized constraints can be abandoned.',
+   cn:'UAE institutions have no constitutional protection \u2014 they exist at ruler discretion. Germany shows what happens when institutionalized commitment breaks down.',
+   src:'Fairless WSJ piece (course reading); Streeck, <em>Buying Time</em> (2014).',
+   q:'Germany constitutionalized its fiscal rules and then changed them anyway. Does this mean all institutional constraints are ultimately political \u2014 making UAE\u2019s honest authoritarianism no more fragile than Germany\u2019s rule-bound democracy?'},
+  {id:'saudi',cy:'Saudi Arabia',t:'The Parallel Attempt',
+   s:'Vision 2030: a petrostate diversifying through state investment and selective liberalization. Unlike UAE, Saudi Arabia attempts transformation within a single unified social framework rather than compartmentalization.',
+   th:'<strong>The Economist</strong> development piece; state capitalism without compartmentalization creates more friction.',
+   cn:'UAE\u2019s dual legal system model may be the key innovation Saudi Arabia hasn\u2019t replicated \u2014 modernity coexisting with tradition through compartmentalization.',
+   src:'The Economist "How to Get Rich" (course reading); IMF Saudi Arabia Article IV 2023.',
+   q:'Compartmentalization vs. unified transformation: which approach succeeds over 30 years, and what are the failure modes of each?'},
+  {id:'usa',cy:'The United States',t:'State Capitalism With American Characteristics',
+   s:'Greg Ip documents the U.S. drift toward state capitalism \u2014 golden shares, sovereign wealth fund proposals, executive interference in corporate governance, tariffs as industrial policy.',
+   th:'<strong>Varieties of capitalism convergence</strong>; the boundary between state and market capitalism is more fluid than the Washington Consensus assumed.',
+   cn:'The U.S. is converging toward UAE\u2019s model while the UAE moves toward Western norms \u2014 a historically unusual convergence.',
+   src:'Ip WSJ piece (course reading).',
+   q:'If the world\u2019s most powerful market economy is adopting state capitalism tools the UAE has always used openly, was the Washington Consensus ever about economics \u2014 or always about politics?'},
+  {id:'crisis2008',cy:'2008 Financial Crisis',t:'Institutional Buffers and Systemic Fragility',
+   s:'Removing institutional buffers created systemic fragility. The UAE\u2019s version: Dubai World required a $25 billion Abu Dhabi bailout in 2009 \u2014 revealing that the fix was familial, not institutional.',
+   th:'<strong>Krugman</strong>: markets need oversight. <strong>Cochrane</strong>: failure was regulatory. <strong>Friedman</strong>: systemic fragility from buffer removal.',
+   cn:'The 2009 Dubai World crisis is the single most important stress test. When it failed, Abu Dhabi bailed out Dubai through ruling family channels, not formal institutional mechanisms.',
+   src:'Krugman NYT piece; Cochrane response; Friedman NYT piece (course readings).',
+   q:'When Dubai World collapsed, the bailout came through personal ruling family channels \u2014 not IMF, courts, or bond markets. Is the UAE\u2019s real crisis system still the tribal network? Is that a bug or a feature?'}
+];
+
+/* ====== NAV ====== */
+const NAV = [
+  {g:'Presenter 1', items:[
+    {id:'n-intro',l:'Introduction',a:'intro'},
+    {id:'n-0',l:'DIFC / Finance',a:'pin',p:0},
+    {id:'n-3',l:'ADNOC / Energy',a:'pin',p:3},
+    {id:'n-4',l:'RAK / Free Zones',a:'pin',p:4},
+    {id:'n-12',l:'Fujairah / Strategic',a:'pin',p:12},
+    {id:'n-dem',l:'Demographics',a:'demo'}
+  ]},
+  {g:'Presenter 2', items:[
+    {id:'n-1',l:'Abu Dhabi / SWF',a:'pin',p:1},
+    {id:'n-10',l:'ADGM / FinTech',a:'pin',p:10},
+    {id:'n-5',l:'Expo / Innovation',a:'pin',p:5},
+    {id:'n-9',l:'Internet City / Tech',a:'pin',p:9},
+    {id:'n-6',l:'Jebel Ali / Trade',a:'pin',p:6},
+    {id:'n-11',l:'Hope Probe / Space',a:'pin',p:11},
+    {id:'n-7',l:'Masdar / Green',a:'pin',p:7},
+    {id:'n-8',l:'Louvre / Culture',a:'pin',p:8},
+    {id:'n-2',l:'Sharjah / Education',a:'pin',p:2},
+    {id:'n-cmp',l:'Global Cases',a:'cmp'},
+    {id:'n-end',l:'Conclusion',a:'end'}
+  ]}
+];
+
+/* ====== STATE ====== */
+let map, curPin=-1, visited=new Set();
+const ORDER=[0,3,4,12,1,10,5,9,6,11,7,8,2]; // presentation order for prev/next
+
+/* ====== INIT ====== */
+window.addEventListener('DOMContentLoaded',()=>{
+  initMap(); buildLeg(); buildNav(); buildCmp();
+});
+
+function initMap(){
+  map=L.map('map',{center:[24.35,54.8],zoom:8,zoomControl:false,attributionControl:false});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(map);
+
+  PINS.forEach((p,i)=>{
+    const c=CATS[p.cat];
+    // THE FIX: use onclick in the HTML itself — this is bulletproof regardless of Leaflet event handling
+    const icon=L.divIcon({
+      className:'',
+      html:`<div class="mp ${c.css}" onclick="openPin(${i})" title="${p.label}">${c.ic}</div>`,
+      iconSize:[38,38], iconAnchor:[19,19]
+    });
+    L.marker([p.lat,p.lng],{icon}).addTo(map);
+
+    // Label
+    const lbl=L.divIcon({
+      className:'',
+      html:`<div class="plb">${p.label}</div>`,
+      iconSize:[140,20], iconAnchor:[70,-14]
+    });
+    L.marker([p.lat,p.lng],{icon:lbl,interactive:false}).addTo(map);
+  });
+}
+
+function buildLeg(){
+  const used=[...new Set(PINS.map(p=>p.cat))];
+  document.getElementById('litems').innerHTML=used.map(k=>{
+    const c=CATS[k];
+    return `<div class="li"><span class="ldot" style="background:${c.c}"></span>${c.l}</div>`;
+  }).join('');
+}
+
+function buildNav(){
+  const nav=document.getElementById('nav');
+  NAV.forEach(g=>{
+    const d=document.createElement('div'); d.className='ng';
+    d.innerHTML=`<span class="ngl">${g.g}</span>`;
+    g.items.forEach(it=>{
+      const b=document.createElement('button');
+      b.className='ni'; b.id=it.id; b.textContent=it.l;
+      b.addEventListener('click',()=>doNav(it));
+      d.appendChild(b);
+    });
+    nav.appendChild(d);
+  });
+}
+
+function buildCmp(){
+  document.getElementById('cmpg').innerHTML=GC.map(c=>`
+    <div class="cc" id="gc-${c.id}">
+      <div class="cy">${c.cy}</div><h3>${c.t}</h3>
+      <div class="sl">Summary</div><p>${c.s}</p>
+      <div class="sl">Theoretical Argument</div><p>${c.th}</p>
+      <div class="sl">UAE Connection</div><div class="cn"><p>${c.cn}</p></div>
+      <div class="src">${c.src}</div>
+      <div class="cq"><div class="cql"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Discussion Question</div>${c.q}</div>
+    </div>`).join('');
+}
+
+/* ====== NAV ACTIONS ====== */
+function doNav(it){
+  closeAll(); clrNav(); document.getElementById(it.id).classList.add('act');
+  if(it.a==='intro') document.getElementById('opening').classList.remove('hide');
+  else if(it.a==='pin') openPin(it.p);
+  else if(it.a==='demo') openDem();
+  else if(it.a==='cmp') toggleCmp(true);
+  else if(it.a==='end') openClo();
+}
+function clrNav(){document.querySelectorAll('.ni').forEach(e=>e.classList.remove('act'))}
+function closeAll(){
+  document.getElementById('opening').classList.add('hide');
+  document.getElementById('cmp').classList.remove('open');
+  document.getElementById('demo').classList.remove('open');
+  document.getElementById('closing').classList.remove('open');
+  closeP();
+}
+
+/* ====== PIN / PANEL ====== */
+function openPin(i){
+  curPin=i; visited.add(i); updProg();
+  const p=PINS[i], c=CATS[p.cat];
+
+  // Close other overlays but keep panel flow
+  document.getElementById('cmp').classList.remove('open');
+  document.getElementById('demo').classList.remove('open');
+  document.getElementById('closing').classList.remove('open');
+
+  map.flyTo([p.lat,p.lng],11,{duration:1.2});
+
+  // Highlight pin
+  document.querySelectorAll('.mp').forEach(e=>e.classList.remove('act'));
+  const el=document.querySelectorAll('.mp')[i];
+  if(el) el.classList.add('act');
+
+  // Nav highlight
+  clrNav();
+  const nid=`n-${i}`; const ne=document.getElementById(nid); if(ne) ne.classList.add('act');
+
+  document.getElementById('pb').innerHTML=`
+    <div class="pcat" style="color:${c.c}">${c.l} \u2014 ${p.label}</div>
+    <h2 class="pttl">${p.title}</h2>
+    <div class="psec"><div class="psl">Executive Summary</div><p class="ptxt">${p.content}</p></div>
+    <div class="psec"><div class="psl">Key Data</div><ul class="pdl">${p.data.map(d=>`<li>${d}</li>`).join('')}</ul></div>
+    <div class="psec"><div class="psl">Theoretical Connections</div><div class="pth">${p.theory}</div></div>
+    <div class="psec"><div class="psl">Sources</div><p class="psr">${p.sources}</p></div>
+    <div class="ar">
+      <div class="arh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d29922" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><h3>Ask the Room</h3></div>
+      <div class="ari">Pause here \u2014 open to the room before moving on</div>
+      <ol>${p.qs.map(q=>`<li>${q}</li>`).join('')}</ol>
+    </div>`;
+
+  const pan=document.getElementById('panel');
+  pan.classList.add('open'); pan.scrollTop=0;
+}
+
+function closeP(){
+  document.getElementById('panel').classList.remove('open');
+  document.querySelectorAll('.mp').forEach(e=>e.classList.remove('act'));
+}
+
+function navP(d){
+  const ci=ORDER.indexOf(curPin), ni=ci+d;
+  if(ni>=0&&ni<ORDER.length) openPin(ORDER[ni]);
+}
+
+function showLinked(){
+  if(curPin<0)return;
+  toggleCmp(true);
+  document.querySelectorAll('.cc').forEach(c=>c.classList.remove('hl'));
+  const lk=PINS[curPin].linked;
+  if(lk) lk.forEach(id=>{
+    const el=document.getElementById('gc-'+id);
+    if(el){el.classList.add('hl');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),100)}
+  });
+}
+
+/* ====== OVERLAYS ====== */
+function toggleCmp(fo){
+  const e=document.getElementById('cmp');
+  fo===true?e.classList.add('open'):e.classList.toggle('open');
+  if(e.classList.contains('open')){clrNav();const n=document.getElementById('n-cmp');if(n)n.classList.add('act')}
+}
+function openDem(){document.getElementById('demo').classList.add('open');clrNav();const n=document.getElementById('n-dem');if(n)n.classList.add('act');animDem()}
+function closeDem(){document.getElementById('demo').classList.remove('open')}
+function openClo(){document.getElementById('closing').classList.add('open');clrNav();const n=document.getElementById('n-end');if(n)n.classList.add('act')}
+function closeClo(){document.getElementById('closing').classList.remove('open')}
+function togLeg(){const l=document.getElementById('legend');l.classList.toggle('col');document.getElementById('ltogi').innerHTML=l.classList.contains('col')?'&#9654;':'&#9660;'}
+
+function updProg(){
+  const t=16,v=visited.size;
+  document.getElementById('pf').style.width=Math.round(v/t*100)+'%';
+  document.getElementById('plbl').textContent=v+' / '+t;
+}
+
+function animDem(){
+  setTimeout(()=>{
+    document.querySelectorAll('.brf[data-t]').forEach(b=>{b.style.width=b.dataset.t+'%'});
+    const e=document.querySelector('.de');
+    if(e){e.style.transition='stroke-dasharray 1.2s cubic-bezier(.16,1,.3,1)';e.style.strokeDasharray='223.7 27.6'}
+    const c=document.querySelector('.dc2');
+    if(c){c.style.transition='stroke-dasharray 1.2s cubic-bezier(.16,1,.3,1) .2s';c.style.strokeDasharray='27.6 223.7'}
+  },150);
+}
+
+function begin(){
+  document.getElementById('opening').classList.add('hide');
+  clrNav();const n=document.getElementById('n-intro');if(n)n.classList.add('act');
+  setTimeout(()=>map.invalidateSize(),400);
+}
+
+/* KEYBOARD */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeAll();
+  if(e.key==='ArrowRight'&&curPin>=0)navP(1);
+  if(e.key==='ArrowLeft'&&curPin>=0)navP(-1);
+});
+</script>
+</body>
+</html>
